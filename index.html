@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AREVO SPORT — AREVO COIN Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#051827; --accent1:#A6FF33; --accent2:#FFE100; --card:rgba(255,255,255,0.03); --muted:#9fb3b9;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Montserrat,system-ui;background:linear-gradient(180deg,var(--bg),#021218);color:#eafdf0;
+  display:flex;flex-direction:column;align-items:center;padding:14px;
+}
+.container{width:100%;max-width:1100px;display:grid;grid-template-columns:1fr 380px;gap:14px}
+@media(max-width:980px){.container{grid-template-columns:1fr}}
+.header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);box-shadow:0 10px 30px rgba(0,0,0,0.6);margin-bottom:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 120deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#042;font-weight:900}
+.word{font-weight:800;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;color:transparent;font-size:20px}
+.stat-bar{display:flex;gap:8px;align-items:center}
+.stat{background:rgba(255,255,255,0.02);padding:8px 12px;border-radius:10px;min-width:110px;text-align:center}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+.click-area{display:flex;flex-direction:column;align-items:center;gap:10px}
+.football{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 25% 18%,rgba(255,255,255,0.06),transparent),linear-gradient(180deg,#0b3b3a,#052f2f);display:flex;align-items:center;justify-content:center;cursor:pointer;border:6px solid transparent;box-shadow:0 20px 40px rgba(0,0,0,0.7)}
+.football:active{transform:scale(.97)}
+.panel{text-align:center}
+.controls{display:flex;gap:8px}
+.shop-grid{display:grid;gap:8px;margin-top:10px}
+.shop-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;background:rgba(0,0,0,0.06)}
+.buy-btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:#042;padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:800}
+.buy-btn[disabled]{opacity:.5;cursor:not-allowed}
+.sponsor-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;margin-top:8px}
+.sponsor{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;background:rgba(0,0,0,0.06)}
+.claim-btn{background:#0b3b3a;border:none;padding:6px 8px;border-radius:8px;color:var(--accent1);cursor:pointer}
+.fab{position:fixed;right:16px;bottom:16px;width:64px;height:64px;border-radius:50%;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#022;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,0.5);z-index:999;cursor:pointer}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:16px;border-radius:12px;min-width:320px}
+.input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+.small{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:rgba(0,0,0,0.6);padding:10px 14px;border-radius:8px;display:none;z-index:1200}
+.footer{margin-top:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">A</div>
+      <div>
+        <div class="word">AREVO SPORT</div>
+        <div class="small">AREVO COIN — Football Clicker</div>
+      </div>
+    </div>
+    <div class="stat-bar" role="status" aria-live="polite">
+      <div class="stat"><div class="small">Balance</div><div id="balance" style="font-weight:900;font-size:18px">0</div></div>
+      <div class="stat"><div class="small">CPC</div><div id="cpc" style="font-weight:800">1</div></div>
+      <div class="stat"><div class="small">CPS</div><div id="cps" style="font-weight:800">0</div></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="click-area">
+        <div class="panel small">Futbol tugmasini bosing</div>
+        <div id="football" class="football" role="button" tabindex="0" aria-label="Score">
+          <div class="panel">
+            <div style="font-size:14px">Tap to</div>
+            <div style="font-size:26px;font-weight:900">SCORE</div>
+            <div style="font-size:12px;margin-top:8px">+ <span id="cpcInline">1</span> AREVO</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="exportBtn" class="buy-btn" style="background:transparent;color:var(--accent1);border:1px solid rgba(255,255,255,0.04)">Export</button>
+          <button id="importBtn" class="buy-btn" style="background:transparent;color:var(--accent1);border:1px solid rgba(255,255,255,0.04)">Import</button>
+          <button id="saveLocal" class="buy-btn" style="background:#0b3b3a">Local Save</button>
+        </div>
+
+        <div style="width:100%;margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Sponsors</strong><div class="small">Subscribe & Claim</div></div>
+            <div class="small">Realtime (Firebase) or local</div>
+          </div>
+          <div id="sponsorList" class="sponsor-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Shop</strong><div class="small">Boost CPC / CPS</div></div>
+        <div class="small">Auto-save</div>
+      </div>
+      <div id="shopGrid" class="shop-grid" aria-live="polite"></div>
+      <button id="withdrawBtn" class="buy-btn" style="margin-top:12px;display:none">Withdraw (15,000)</button>
+    </div>
+  </div>
+
+  <div class="fab" id="adminFab" title="Admin">ADM</div>
+
+  <div id="modal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="passArea">
+        <h3>Admin kodni kiriting</h3>
+        <input id="adminCode" class="input" placeholder="Kod">
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="enterAdmin" class="buy-btn">Enter</button>
+          <button id="closeModal" class="buy-btn" style="background:#0b3b3a">Cancel</button>
+        </div>
+      </div>
+
+      <div id="adminPanel" style="display:none">
+        <h3>Admin Panel</h3>
+        <div class="small">Sponsor qo'shish (nom va Telegram havolasi)</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="spName" class="input" placeholder="Sponsor nomi">
+          <input id="spLink" class="input" placeholder="https://t.me/...">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="addSp" class="buy-btn">Add Sponsor</button>
+          <button id="closeAdmin" class="buy-btn" style="background:#0b3b3a">Close Panel</button>
+        </div>
+        <div style="margin-top:10px"><strong>Current Sponsors</strong></div>
+        <div id="adminSponsorList" class="sponsor-list" style="max-height:160px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div style="height:28px"></div>
+  <div class="footer small">Player ID: <span id="playerId"></span></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-analytics.js";
+import {
+  getDatabase, ref, set, push, onChildAdded, get, child, onValue, runTransaction
+} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBjzvtuwK9AFNik6bAds_VwEhSdYH6FCeI",
+  authDomain: "arevocoin.firebaseapp.com",
+  projectId: "arevocoin",
+  storageBucket: "arevocoin.firebasestorage.app",
+  messagingSenderId: "524793173065",
+  appId: "1:524793173065:web:8e241b8740eea3ecd7db98",
+  measurementId: "G-QK2KXN6BBK"
+};
+
+let useFirebase = true;
+let db = null;
+try{
+  const app = initializeApp(firebaseConfig);
+  try{ getAnalytics(app); }catch(e){}
+  db = getDatabase(app);
+} catch (e){
+  console.warn('Firebase init failed, using local fallback', e);
+  useFirebase = false;
+}
+
+const balanceEl = document.getElementById('balance');
+const cpcEl = document.getElementById('cpc');
+const cpsEl = document.getElementById('cps');
+const cpcInline = document.getElementById('cpcInline');
+const football = document.getElementById('football');
+const shopGrid = document.getElementById('shopGrid');
+const sponsorList = document.getElementById('sponsorList');
+const adminFab = document.getElementById('adminFab');
+const modal = document.getElementById('modal');
+const passArea = document.getElementById('passArea');
+const adminPanel = document.getElementById('adminPanel');
+const adminSponsorList = document.getElementById('adminSponsorList');
+const addSp = document.getElementById('addSp');
+const spName = document.getElementById('spName');
+const spLink = document.getElementById('spLink');
+const withdrawBtn = document.getElementById('withdrawBtn');
+const saveLocal = document.getElementById('saveLocal');
+const exportBtn = document.getElementById('exportBtn');
+const importBtn = document.getElementById('importBtn');
+const toastEl = document.getElementById('toast');
+const playerIdEl = document.getElementById('playerId');
+
+function toast(msg, t=2000){ toastEl.textContent = msg; toastEl.style.display='block'; clearTimeout(toastEl._t); toastEl._t = setTimeout(()=>toastEl.style.display='none', t); }
+
+let playerId = localStorage.getItem('arevo_player_id');
+if(!playerId){
+  playerId = 'player_' + Math.random().toString(36).slice(2,10);
+  localStorage.setItem('arevo_player_id', playerId);
+}
+playerIdEl.textContent = playerId;
+
+let localState = JSON.parse(localStorage.getItem('arevo_local_state') || '{}');
+if(!localState[playerId]){
+  localState[playerId] = { balance:0, cpc:1, cps:0, owned:{}, claimedSponsors:{} };
+  localStorage.setItem('arevo_local_state', JSON.stringify(localState));
+}
+
+const shopItems = [
+  {id:'scout', name:'Scout', cost:50, cps:1},
+  {id:'academy', name:'Youth Academy', cost:300, cps:6},
+  {id:'stadium', name:'VIP Boxes', cost:2500, cps:40},
+  {id:'sponsorPack', name:'Sponsor Pack', cost:200, cpc:1}
+];
+
+let player = null;
+let sponsors = {};
+
+async function loadPlayer(){
+  if(useFirebase && db){
+    try{
+      const snap = await get(child(ref(db), `players/${playerId}`));
+      if(snap.exists()){
+        player = snap.val();
+      } else {
+        await set(ref(db, `players/${playerId}`), { balance:0, cpc:1, cps:0, owned:{}, claimedSponsors:{} });
+        player = { balance:0, cpc:1, cps:0, owned:{}, claimedSponsors:{} };
+      }
+      subscribePlayer();
+      renderPlayer();
+      return;
+    }catch(e){
+      console.warn('Firebase player load failed, fallback', e);
+      useFirebase = false;
+    }
+  }
+  player = localState[playerId];
+  toast('Local mode (Firebase not available)');
+  renderPlayer();
+}
+
+function subscribePlayer(){
+  if(!useFirebase || !db) return;
+  const pRef = ref(db, `players/${playerId}`);
+  onValue(pRef, (snap)=>{
+    if(snap.exists()){
+      player = snap.val();
+      renderPlayer();
+      updateSponsorButtons();
+    }
+  });
+}
+
+function renderPlayer(){
+  balanceEl.textContent = Math.floor(player.balance || 0);
+  cpcEl.textContent = player.cpc || 1;
+  cpsEl.textContent = player.cps || 0;
+  cpcInline.textContent = player.cpc || 1;
+  withdrawBtn.style.display = (player.balance >= 15000) ? 'block' : 'none';
+  renderShop();
+}
+
+function renderShop(){
+  shopGrid.innerHTML='';
+  shopItems.forEach(it=>{
+    const owned = (player.owned && player.owned[it.id]) || 0;
+    const div = document.createElement('div'); div.className='shop-item';
+    div.innerHTML = `<div><strong>${it.name}</strong><div class="small">Owned: ${owned}</div></div>
+      <div><div class="small">Cost: ${it.cost}</div><button class="buy-btn" data-id="${it.id}">Buy</button></div>`;
+    shopGrid.appendChild(div);
+  });
+}
+
+shopGrid.addEventListener('click', async (e)=>{
+  const btn = e.target.closest('button[data-id]'); if(!btn) return;
+  const id = btn.dataset.id; const item = shopItems.find(x=>x.id===id);
+  if(!item) return;
+  if(useFirebase && db){
+    try{
+      await runTransaction(ref(db, `players/${playerId}`), curr=>{
+        if(!curr) return curr;
+        if((curr.balance||0) < item.cost) return;
+        curr.balance = (curr.balance||0) - item.cost;
+        curr.owned = curr.owned || {}; curr.owned[id] = (curr.owned[id]||0) + 1;
+        if(item.cpc) curr.cpc = (curr.cpc||1) + item.cpc;
+        if(item.cps) curr.cps = (curr.cps||0) + item.cps;
+        return curr;
+      });
+      toast('Sotib olindi');
+      return;
+    }catch(err){ console.warn('Buy via firebase failed', err); useFirebase=false; }
+  }
+  if((player.balance||0) < item.cost){ toast('Balans yetarli emas'); return; }
+  player.balance -= item.cost;
+  player.owned = player.owned || {}; player.owned[id] = (player.owned[id]||0)+1;
+  if(item.cpc) player.cpc = (player.cpc||1)+item.cpc;
+  if(item.cps) player.cps = (player.cps||0)+item.cps;
+  saveLocalState(); renderPlayer(); toast('Sotib olindi (local)');
+});
+
+football.addEventListener('click', async ()=>{
+  const delta = player.cpc || 1;
+  if(useFirebase && db){
+    try{
+      await runTransaction(ref(db, `players/${playerId}/balance`), curr=> (curr||0) + delta);
+      return;
+    }catch(e){ console.warn('Click tx failed', e); useFirebase=false; }
+  }
+  player.balance = (player.balance||0) + delta;
+  saveLocalState(); renderPlayer();
+});
+
+setInterval(async ()=>{
+  const cps = player.cps || 0;
+  if(cps<=0) return;
+  if(useFirebase && db){
+    try{
+      await runTransaction(ref(db, `players/${playerId}/balance`), curr=> (curr||0) + cps);
+      return;
+    }catch(e){ console.warn('CPS tx failed', e); useFirebase=false; }
+  }
+  player.balance = (player.balance||0) + cps;
+  saveLocalState(); renderPlayer();
+}, 1000);
+
+async function initSponsors(){
+  if(useFirebase && db){
+    try{
+      const sRef = ref(db, 'sponsors');
+      onChildAdded(sRef, (snap)=>{
+        const sp = snap.val(); sp._id = snap.key; sponsors[sp._id] = sp;
+        renderSingleSponsor(sp);
+      });
+      const snap = await get(sRef);
+      if(snap.exists()){
+        const data = snap.val();
+        Object.keys(data).forEach(k=>{ sponsors[k] = data[k]; sponsors[k]._id = k; });
+        renderAllSponsors();
+      }
+      return;
+    }catch(e){ console.warn('Sponsors firebase failed', e); useFirebase=false; }
+  }
+  const loc = JSON.parse(localStorage.getItem('arevo_sponsors') || '{}');
+  sponsors = loc || {};
+  renderAllSponsors();
+}
+
+function renderAllSponsors(){ sponsorList.innerHTML=''; adminSponsorList.innerHTML=''; Object.keys(sponsors).reverse().forEach(k=>{ renderSingleSponsor(sponsors[k]); const ael = document.createElement('div'); ael.className='sponsor'; ael.innerHTML=`<div>${sponsors[k].name}</div><div class="small">${sponsors[k].link}</div>`; adminSponsorList.prepend(ael); }); updateSponsorButtons(); }
+
+function renderSingleSponsor(sp){
+  if(document.querySelector(`[data-sp='${sp._id}']`)) return;
+  const el = document.createElement('div'); el.className='sponsor'; el.dataset.sp = sp._id;
+  const claimed = (player.claimedSponsors && player.claimedSponsors[sp._id]);
+  el.innerHTML = `<div><strong>${sp.name}</strong><div class="small">${sp.link}</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="${sp.link}" target="_blank" rel="noopener" class="buy-btn" style="background:transparent;color:var(--accent1);border:1px solid rgba(255,255,255,0.04);padding:6px 8px">Open</a>
+      <button class="claim-btn" data-id="${sp._id}" ${claimed ? 'disabled':''}>${claimed ? 'Claimed' : 'Claim +200'}</button>
+    </div>`;
+  sponsorList.prepend(el);
+}
+
+sponsorList.addEventListener('click', async (e)=>{
+  const btn = e.target.closest('button.claim-btn'); if(!btn) return;
+  const id = btn.dataset.id;
+  if((player.claimedSponsors||{})[id]){ toast('Allaqachon olingan'); return; }
+  if(useFirebase && db){
+    try{
+      await runTransaction(ref(db, `players/${playerId}`), curr=>{
+        if(!curr) return curr;
+        curr.claimedSponsors = curr.claimedSponsors || {};
+        if(curr.claimedSponsors[id]) return;
+        curr.balance = (curr.balance||0) + 200;
+        curr.claimedSponsors[id] = true;
+        return curr;
+      });
+      toast('+200 AREVO olindi');
+      return;
+    }catch(e){ console.warn('Claim tx failed', e); useFirebase=false; }
+  }
+  player.balance = (player.balance||0) + 200;
+  player.claimedSponsors = player.claimedSponsors || {}; player.claimedSponsors[id] = true;
+  saveLocalState(); renderPlayer(); updateSponsorButtons(); toast('+200 AREVO (local)');
+});
+
+function updateSponsorButtons(){ document.querySelectorAll('.claim-btn').forEach(b=>{ const id=b.dataset.id; if((player.claimedSponsors||{})[id]){ b.disabled=true; b.textContent='Claimed'; } }); }
+
+adminFab.addEventListener('click', ()=>{ modal.style.display='flex'; passArea.style.display='block'; adminPanel.style.display='none'; document.getElementById('adminCode').value=''; });
+
+document.getElementById('enterAdmin').addEventListener('click', ()=>{
+  const code = document.getElementById('adminCode').value.trim();
+  if(code === 'arevo0009'){ passArea.style.display='none'; adminPanel.style.display='block'; loadAdminSponsors(); } else { alert('Noto\'g\'ri kod'); }
+});
+document.getElementById('closeModal').addEventListener('click', ()=>{ modal.style.display='none'; });
+document.getElementById('closeAdmin').addEventListener('click', ()=>{ modal.style.display='none'; });
+
+addSp.addEventListener('click', async ()=>{
+  const name = spName.value.trim(); const link = spLink.value.trim();
+  if(!name || !link){ alert('Iltimos nom va link kiriting'); return; }
+  if(useFirebase && db){
+    try{
+      const newRef = push(ref(db, 'sponsors'));
+      await set(newRef, { name, link, addedAt: Date.now() });
+      spName.value=''; spLink.value='';
+      toast('Sponsor Firebase ga qo\'shildi');
+      return;
+    }catch(e){ console.warn('Push sponsor failed', e); useFirebase=false; }
+  }
+  const id = 'l_' + Math.random().toString(36).slice(2,9);
+  sponsors[id] = { name, link, _id:id };
+  localStorage.setItem('arevo_sponsors', JSON.stringify(sponsors));
+  renderAllSponsors();
+  spName.value=''; spLink.value='';
+  toast('Sponsor lokalga qo\'shildi');
+});
+
+async function loadAdminSponsors(){
+  adminSponsorList.innerHTML='';
+  if(useFirebase && db){
+    try{
+      const snap = await get(ref(db, 'sponsors'));
+      if(snap.exists()){
+        const data = snap.val();
+        Object.keys(data).reverse().forEach(k=>{ const it=data[k]; const el=document.createElement('div'); el.className='sponsor'; el.innerHTML=`<div>${it.name}</div><div class="small">${it.link}</div>`; adminSponsorList.appendChild(el); });
+      }
+      return;
+    }catch(e){ console.warn('admin sponsors load failed', e); useFirebase=false; }
+  }
+  Object.keys(sponsors).reverse().forEach(k=>{ const it = sponsors[k]; const el=document.createElement('div'); el.className='sponsor'; el.innerHTML=`<div>${it.name}</div><div class="small">${it.link}</div>`; adminSponsorList.appendChild(el); });
+}
+
+withdrawBtn.addEventListener('click', async ()=>{
+  if(useFirebase && db){
+    try{
+      const snap = await get(ref(db, 'admin/contact'));
+      const link = snap.exists() ? snap.val() : 'https://t.me/ArevoSportAdmin';
+      window.open(link, '_blank');
+      return;
+    }catch(e){ console.warn('admin contact read failed', e); }
+  }
+  window.open('https://t.me/ArevoSportAdmin', '_blank');
+});
+
+exportBtn.addEventListener('click', async ()=>{
+  if(useFirebase && db){
+    try{
+      const snap = await get(ref(db, `players/${playerId}`));
+      const data = snap.exists() ? snap.val() : {};
+      const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='arevo_player_'+playerId+'.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      return;
+    }catch(e){ console.warn('export firebase failed', e); }
+  }
+  const data = player; const blob = new Blob([JSON.stringify(data)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='arevo_player_local_'+playerId+'.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+importBtn.addEventListener('click', ()=>{
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='application/json'; inp.onchange = async (ev)=>{
+    const f = ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload = async ()=>{
+      try{
+        const data = JSON.parse(r.result);
+        if(useFirebase && db){
+          await set(ref(db, `players/${playerId}`), data);
+          toast('Imported to Firebase');
+          return;
+        }
+        player = data; saveLocalState(); renderPlayer(); toast('Imported locally');
+      }catch(e){ alert('Invalid file'); }
+    }; r.readAsText(f);
+  }; inp.click();
+});
+
+function saveLocalState(){ localState[playerId] = player; localStorage.setItem('arevo_local_state', JSON.stringify(localState)); }
+
+function renderAllSponsorsIfNeeded(){ Object.keys(sponsors).forEach(k=> renderSingleSponsor(sponsors[k])); updateSponsorButtons(); }
+
+await loadPlayer();
+await initSponsors();
+renderAllSponsorsIfNeeded();
+subscribePlayer();
+updateSponsorButtons();
+
+document.addEventListener('keydown', (e)=>{
+  if((e.key === ' ' || e.key === 'Enter') && document.activeElement.tagName !== 'INPUT'){ football.click(); }
+  if(e.key.toLowerCase() === 'a'){ adminFab.click(); }
+  if(e.key.toLowerCase() === 'r'){ document.getElementById('withdrawBtn').click(); }
+});
+
+setInterval(()=>{
+  if(!useFirebase || !db) return;
+  get(ref(db, '.info/connected')).catch(()=>{ useFirebase = false; toast('Firebase bilan aloqa uzildi, lokal rejimga o\'tildi'); });
+}, 15000);
+
+</script>
+</body>
+</html>
